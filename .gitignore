@@ -1,0 +1,38 @@
+# Application configuration
+/conf/app.conf
+
+# Build binaries
+/sparrow-rental-site
+/bin/
+/build/
+/dist/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Testing and coverage
+*.test
+*.out
+coverage.html
+/coverage/
+
+# Beego temporary files
+*.log
+/logs/
+/tmp/
+lastupdate.tmp
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Go workspace files
+go.work
+go.work.sum
