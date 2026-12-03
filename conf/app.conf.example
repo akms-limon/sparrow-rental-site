@@ -1,5 +1,6 @@
-appname = travel
+appname = sparrow-rental-site
 httpport = 8080
 runmode = dev
 
 base_url =
+origin_url =
