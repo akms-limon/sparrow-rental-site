@@ -36,8 +36,8 @@ func Run() {
 	)
 
 	routers.Register(pageService)
-	
+
 	beego.SetStaticPath("/static", "static")
-	
+
 	beego.Run()
 }

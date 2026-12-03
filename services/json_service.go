@@ -12,7 +12,7 @@ import (
 	"golang.org/x/sync/singleflight"
 )
 
-var ErrNotFound = errors.New("json not found")
+var ErrNotFound = errors.New("page not found")
 
 type JSONService struct {
 	client *http.Client
@@ -30,10 +30,7 @@ func NewJSONService(
 	}
 }
 
-func (s *JSONService) Fetch(
-	url string,
-	target any,
-) error {
+func (s *JSONService) Fetch(url string, target any) error {
 	data, err := s.getData(url)
 	if err != nil {
 		return err
@@ -43,12 +40,12 @@ func (s *JSONService) Fetch(
 }
 
 func (s *JSONService) getData(url string) ([]byte, error) {
-	if data, exists := s.cache.Get(url); exists {
+	if data, found := s.cache.Get(url); found {
 		return data, nil
 	}
 
 	result, err, _ := s.group.Do(url, func() (any, error) {
-		if data, exists := s.cache.Get(url); exists {
+		if data, found := s.cache.Get(url); found {
 			return data, nil
 		}
 
@@ -58,7 +55,8 @@ func (s *JSONService) getData(url string) ([]byte, error) {
 		}
 		defer resp.Body.Close()
 
-		if resp.StatusCode == http.StatusNotFound {
+		if resp.StatusCode == http.StatusNotFound ||
+			resp.StatusCode == http.StatusForbidden {
 			return nil, ErrNotFound
 		}
 
@@ -69,21 +67,15 @@ func (s *JSONService) getData(url string) ([]byte, error) {
 			)
 		}
 
-		const maxSize = 10 * 1024 * 1024
-
 		data, err := io.ReadAll(
-			io.LimitReader(resp.Body, maxSize+1),
+			io.LimitReader(resp.Body, 10*1024*1024),
 		)
 		if err != nil {
 			return nil, err
 		}
 
-		if len(data) > maxSize {
-			return nil, errors.New("JSON response too large")
-		}
-
 		if !json.Valid(data) {
-			return nil, errors.New("invalid JSON response")
+			return nil, fmt.Errorf("invalid JSON response")
 		}
 
 		s.cache.Set(url, data)

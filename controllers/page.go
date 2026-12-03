@@ -22,17 +22,16 @@ func (c *PageController) Get() {
 
 	if requestPath == "/static" ||
 		strings.HasPrefix(requestPath, "/static/") {
-		c.Ctx.Output.SetStatus(http.StatusNotFound)
-		c.TplName = "404.tpl"
+		c.renderNotFound()
 		return
 	}
 
 	data, err := c.PageService.Load(requestPath)
+
 	if err != nil {
 		if errors.Is(err, services.ErrNotFound) ||
 			errors.Is(err, services.ErrInvalidPath) {
-			c.Ctx.Output.SetStatus(http.StatusNotFound)
-			c.TplName = "404.tpl"
+			c.renderNotFound()
 			return
 		}
 
@@ -55,4 +54,20 @@ func (c *PageController) Get() {
 	c.Data["Footer"] = data.Footer
 
 	c.TplName = "index.tpl"
+}
+
+func (c *PageController) renderNotFound() {
+	c.Data["RequestPath"] = c.Ctx.Request.URL.Path
+	c.TplName = "404.tpl"
+
+	body, err := c.RenderBytes()
+	if err != nil {
+		log.Println("404 template render failed:", err)
+		c.Abort("500")
+		return
+	}
+
+	c.Ctx.Output.Header("Content-Type", "text/html; charset=utf-8")
+	c.Ctx.Output.SetStatus(http.StatusNotFound)
+	c.Ctx.Output.Body(body)
 }
