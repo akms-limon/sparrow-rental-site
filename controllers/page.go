@@ -19,6 +19,12 @@ type PageController struct {
 
 func (c *PageController) Get() {
 	requestPath := c.Ctx.Request.URL.Path
+	pagePath := strings.Trim(requestPath, "/")
+
+	if pagePath == "header" || pagePath == "footer" {
+		c.renderNotFound()
+		return
+	}
 
 	if requestPath == "/static" ||
 		strings.HasPrefix(requestPath, "/static/") {
