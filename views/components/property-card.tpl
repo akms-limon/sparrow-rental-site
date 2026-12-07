@@ -38,6 +38,7 @@
         </div>
 
         <div class="pres__images">
+            <div class="sp-slide-viewport">
 
             {{if .ImageURL}}
             <img
@@ -50,6 +51,11 @@
                 decoding="async"
             >
             {{end}}
+
+            </div>
+            <div class="sp-slide-loader" role="status" aria-label="Loading images">
+                <span></span><span></span><span></span>
+            </div>
 
             <span class="common-tile indicators pres__indicators"
                   aria-hidden="true">
@@ -72,8 +78,7 @@
 
         </div>
 
-        <span class="slide-prev slide-arrow"
-              aria-hidden="true">
+        <button type="button" class="sp-slide-arrow sp-slide-prev" aria-label="Previous image" hidden>
             <svg viewBox="0 0 24 24"
                  width="16"
                  height="16"
@@ -82,10 +87,9 @@
                  stroke-width="2">
                 <path d="M15 6L9 12L15 18"/>
             </svg>
-        </span>
+        </button>
 
-        <span class="slider-next slide-arrow"
-              aria-hidden="true">
+        <button type="button" class="sp-slide-arrow sp-slide-next" aria-label="Next image">
             <svg viewBox="0 0 24 24"
                  width="16"
                  height="16"
@@ -94,7 +98,7 @@
                  stroke-width="2">
                 <path d="M9 6L15 12L9 18"/>
             </svg>
-        </span>
+        </button>
 
     </div>
 
