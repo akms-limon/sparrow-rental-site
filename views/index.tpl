@@ -103,5 +103,6 @@
 
       <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
       <script defer src="/static/js/smooth-scroll.js"></script>
+    <script defer src="/static/js/favourites.js"></script>
 </body>
 </html>

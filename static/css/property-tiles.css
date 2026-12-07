@@ -475,3 +475,27 @@ html.lenis body {
     display: inline-block; font-size: 11px; font-weight: 600;
     line-height: 19px; color: #555;
 }
+
+/* Persistent favourites; isolated from external favourite handlers. */
+.pres__tiles-container .sp-property-card .sp-favourite-btn {
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    color: #fff;
+}
+.pres__tiles-container .sp-property-card .sp-favourite-btn svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    transition: fill .2s ease, stroke .2s ease;
+}
+.pres__tiles-container .sp-property-card .sp-favourite-btn.is-favourite svg {
+    fill: #ff3040;
+    stroke: #ff3040;
+}
+.pres__tiles-container .sp-property-card .sp-favourite-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}

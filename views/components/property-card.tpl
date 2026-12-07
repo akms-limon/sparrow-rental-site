@@ -1,6 +1,6 @@
 {{define "property-card"}}
 
-<article class="property-tiles sp-property-card">
+<article class="property-tiles sp-property-card" data-property-id="{{.ID}}">
 
     <div class="image-section relative">
 
@@ -21,7 +21,7 @@
             </span>
             {{end}}
 
-            <span class="tiles-btn fav-icon" title="Favourite">
+            <button type="button" class="tiles-btn sp-favourite-btn" title="Add to favourites" aria-label="Add to favourites" aria-pressed="false">
                 <svg viewBox="0 0 24 24"
                      width="22"
                      height="22"
@@ -33,7 +33,7 @@
                              l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8
                              L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
                 </svg>
-            </span>
+            </button>
 
         </div>
 
