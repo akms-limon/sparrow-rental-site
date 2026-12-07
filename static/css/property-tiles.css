@@ -457,3 +457,21 @@ html.lenis body {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Unrated properties: independent of upstream review selectors. */
+.pres__tiles-container .sp-property-card .sp-unrated-review {
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    min-height: 19px; white-space: nowrap;
+}
+.pres__tiles-container .sp-property-card .sp-unrated-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 19px; width: 19px; height: 19px; border-radius: 50%;
+    background: #202b38; color: #fff;
+}
+.pres__tiles-container .sp-property-card .sp-unrated-icon svg {
+    display: block; width: 11px; height: 11px; fill: #fff;
+}
+.pres__tiles-container .sp-property-card .sp-unrated-label {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    line-height: 19px; color: #555;
+}

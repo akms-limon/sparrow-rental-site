@@ -102,7 +102,7 @@
 
         <div class="pres__info info-area">
 
-            <div class="reviews pres__reviews pres__rating-review">
+            <div class="{{if .Rating}}reviews pres__reviews pres__rating-review{{else}}sp-unrated-review{{end}}">
 
                 {{if .StarRating}}
                 <span class="property-stars"
@@ -117,9 +117,7 @@
                 </span>
                 {{end}}
 
-                {{if .Rating}}
-
-                <span class="pres__like has-review">
+                <span class="{{if .Rating}}pres__like has-review{{else}}sp-unrated-icon{{end}}">
 
                     <svg viewBox="0 0 24 24"
                          width="12"
@@ -136,6 +134,7 @@
 
                 </span>
 
+                {{if .Rating}}
                 <span class="review-general">
                     {{.Rating}}
                 </span>
@@ -147,6 +146,8 @@
                 </span>
                 {{end}}
 
+                {{else}}
+                <span class="sp-unrated-label">New</span>
                 {{end}}
 
             </div>
