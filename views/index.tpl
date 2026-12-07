@@ -105,5 +105,6 @@
       <script defer src="/static/js/smooth-scroll.js"></script>
     <script defer src="/static/js/favourites.js"></script>
     <script defer src="/static/js/property-slider.js"></script>
+    <script defer src="/static/js/property-navigation.js"></script>
 </body>
 </html>

@@ -19,6 +19,12 @@ type PropertyItem struct {
 	Published bool            `json:"Published"`
 	GeoInfo   PropertyGeoInfo `json:"GeoInfo"`
 	Property  PropertyDetails `json:"Property"`
+	Partner   PropertyPartner `json:"Partner"`
+}
+
+type PropertyPartner struct {
+	URL      string `json:"URL"`
+	CacheURL string `json:"CacheURL"`
 }
 
 type PropertyGeoInfo struct {
@@ -57,4 +63,5 @@ type PropertyCard struct {
 	EcoFriendly bool
 	Provider    string
 	ButtonText  string
+	URL         string
 }

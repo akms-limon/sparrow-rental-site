@@ -217,9 +217,11 @@
 
             <div class="pres__price">
 
-                <button type="button" class="check-dates-btn">
-                    CHECK DATES
-                </button>
+                {{if .URL}}
+                <a class="check-dates-btn sp-property-link" href="{{.URL}}" aria-label="Check dates for {{.Name}}">CHECK DATES</a>
+                {{else}}
+                <button type="button" class="check-dates-btn" disabled>CHECK DATES</button>
+                {{end}}
 
             </div>
 

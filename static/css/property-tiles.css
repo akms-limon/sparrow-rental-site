@@ -483,13 +483,13 @@ html.lenis body {
     pointer-events: none;
     transition: opacity 180ms ease-in-out;
 }
-@media (hover: hover) {
-    .sp-property-card:hover .sp-slide-arrow {
+@media (hover: hover) and (pointer: fine) {
+    .sp-property-card .image-section:hover .sp-slide-arrow {
         opacity: 1;
         pointer-events: auto;
     }
 }
-@media (hover: none) {
+@media (hover: none), (pointer: coarse), (max-width: 990px) {
     .sp-property-card .sp-slide-arrow {
         opacity: 1;
         pointer-events: auto;
@@ -555,3 +555,9 @@ html.lenis body {
     .sp-property-card .sp-slide-loader { transition: none; }
     html { scroll-behavior: auto; }
 }
+
+/* Property navigation */
+.sp-property-card:has(.sp-property-link) { cursor: pointer; }
+.pres__tiles-container .sp-property-card .sp-property-link { text-decoration: none; box-sizing: border-box; }
+.sp-property-card .sp-property-link:focus-visible { outline: 2px solid #202b38; outline-offset: 2px; }
+.sp-property-card .check-dates-btn:disabled { cursor: not-allowed; opacity: .6; }

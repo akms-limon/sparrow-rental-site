@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 
 	"sparrow-rental-site/models"
@@ -19,6 +20,7 @@ func BuildPropertyCards(
 
 		card := models.PropertyCard{
 			ID:          item.ID,
+			URL:         PropertyURL(item.Partner),
 			Name:        property.PropertyName,
 			Type:        property.PropertyType,
 			ImageURL:    PropertyImageURL(imageBaseURL, property.FeatureImage),
@@ -116,4 +118,15 @@ func PropertyProvider(id string) string {
 	default:
 		return ""
 	}
+}
+
+// PropertyURL returns the first valid absolute HTTPS/HTTP partner destination.
+func PropertyURL(partner models.PropertyPartner) string {
+	for _, raw := range []string{partner.URL, partner.CacheURL} {
+		u, err := url.Parse(strings.TrimSpace(raw))
+		if err == nil && u.Hostname() != "" && u.User == nil && (u.Scheme == "https" || u.Scheme == "http") {
+			return u.String()
+		}
+	}
+	return ""
 }
