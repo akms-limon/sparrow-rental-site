@@ -499,3 +499,31 @@ html.lenis body {
     outline: 2px solid #fff;
     outline-offset: 2px;
 }
+
+
+/* Partner logos */
+
+.pres__tiles-container .sp-property-card .pres-column {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.sp-property-card .sp-provider-logo {
+    display: block;
+    object-fit: contain;
+    height: auto;
+    max-height: 24px;
+}
+
+.sp-property-card .sp-booking-logo {
+    width: 80px;
+}
+
+.sp-property-card .sp-expedia-logo {
+    width: 70px;
+}
+
+.sp-property-card .sp-vrbo-logo {
+    width: 45px;
+}

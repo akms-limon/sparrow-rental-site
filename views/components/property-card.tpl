@@ -188,19 +188,25 @@
             <div class="pres-column">
 
                 {{if eq .Provider "Booking.com"}}
-                <span class="provider-logo provider-booking">
-                    Booking.com
-                </span>
+                <img
+                    class="sp-provider-logo sp-booking-logo"
+                    src="/static/img/partners-logo/booking.svg"
+                    alt="Booking.com"
+                >
 
                 {{else if eq .Provider "Expedia"}}
-                <span class="provider-logo provider-expedia">
-                    Expedia
-                </span>
+                <img
+                    class="sp-provider-logo sp-expedia-logo"
+                    src="/static/img/partners-logo/expedia.svg"
+                    alt="Expedia"
+                >
 
                 {{else if eq .Provider "Vrbo"}}
-                <span class="provider-logo provider-vrbo">
-                    Vrbo
-                </span>
+                <img
+                    class="sp-provider-logo sp-vrbo-logo"
+                    src="/static/img/partners-logo/vrbo.svg"
+                    alt="Vrbo"
+                >
                 {{end}}
 
             </div>
