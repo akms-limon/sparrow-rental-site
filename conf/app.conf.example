@@ -2,9 +2,9 @@ appname = sparrow-rental-site
 httpport = 8080
 runmode = dev
 
-base_url = ""
-origin_url = ""
+base_url =
+origin_url =
 
-travel_api_base_url = ""
-travel_api_origin = ""
-image_base_url = ""
+travel_api_base_url =
+travel_api_origin =
+image_base_url =
