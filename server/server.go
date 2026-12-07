@@ -23,16 +23,44 @@ func Run() {
 		Timeout: 15 * time.Second,
 	}
 
-	cacheStore := cache.New()
+	jsonCache := cache.New()
 
 	jsonService := services.NewJSONService(
 		client,
-		cacheStore,
+		jsonCache,
 	)
+
+	locationService := services.NewLocationService(
+		cfg.TravelAPIBaseURL,
+		cfg.TravelAPIOrigin,
+		jsonService,
+	)
+
+	imageService := services.NewPropertyImageService(
+		client,
+	)
+
+	propertyService := services.NewPropertyService(
+		cfg.TravelAPIBaseURL,
+		cfg.TravelAPIOrigin,
+		cfg.ImageBaseURL,
+		jsonService,
+		locationService,
+		imageService,
+	)
+
+	tilesService, err := services.NewTilesService(
+		propertyService,
+		cfg.ImageBaseURL,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	pageService := services.NewPageService(
 		cfg.BaseURL,
 		jsonService,
+		tilesService,
 	)
 
 	routers.Register(pageService)

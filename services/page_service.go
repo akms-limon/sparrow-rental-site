@@ -18,56 +18,76 @@ type PageData struct {
 }
 
 type PageService struct {
-	baseURL     string
-	jsonService *JSONService
+	baseURL      string
+	jsonService  *JSONService
+	tilesService *TilesService
 }
 
 func NewPageService(
 	baseURL string,
 	jsonService *JSONService,
+	tilesService *TilesService,
 ) *PageService {
 	return &PageService{
-		baseURL:     baseURL,
-		jsonService: jsonService,
+		baseURL:      baseURL,
+		jsonService:  jsonService,
+		tilesService: tilesService,
 	}
 }
 
 func (s *PageService) Load(requestPath string) (*PageData, error) {
-	pageURL, err := utils.BuildJSONURL(s.baseURL, requestPath)
+
+	pageURL, err := utils.BuildJSONURL(
+		s.baseURL,
+		requestPath,
+	)
 	if err != nil {
-		return nil, ErrInvalidPath
+		return nil, fmt.Errorf("%w: %v", ErrInvalidPath, err)
 	}
 
-	headerURL, err := utils.BuildJSONURL(s.baseURL, "/header")
+	headerURL, err := utils.BuildJSONURL(s.baseURL, "header")
 	if err != nil {
 		return nil, err
 	}
 
-	footerURL, err := utils.BuildJSONURL(s.baseURL, "/footer")
+	footerURL, err := utils.BuildJSONURL(s.baseURL, "footer")
 	if err != nil {
 		return nil, err
 	}
 
 	var data PageData
-	var wg sync.WaitGroup
 
-	var headerErr, pageErr, footerErr error
+	var pageErr, headerErr, footerErr error
+
+	var wg sync.WaitGroup
 
 	wg.Add(3)
 
 	go func() {
 		defer wg.Done()
-		headerErr = s.jsonService.Fetch(headerURL, &data.Header)
+
+		pageErr = s.jsonService.Fetch(
+			pageURL,
+			&data.Page,
+		)
 	}()
 
 	go func() {
 		defer wg.Done()
-		pageErr = s.jsonService.Fetch(pageURL, &data.Page)
+
+		headerErr = s.jsonService.Fetch(
+			headerURL,
+			&data.Header,
+		)
 	}()
 
 	go func() {
 		defer wg.Done()
-		footerErr = s.jsonService.Fetch(footerURL, &data.Footer)
+
+		footerErr = s.jsonService.Fetch(
+			footerURL,
+			&data.Footer,
+		)
 	}()
 
 	wg.Wait()
@@ -77,11 +97,34 @@ func (s *PageService) Load(requestPath string) (*PageData, error) {
 	}
 
 	if headerErr != nil {
-		return nil, fmt.Errorf("header fetch failed: %v", headerErr)
+		return nil, fmt.Errorf(
+			"failed to load header: %w",
+			headerErr,
+		)
 	}
 
 	if footerErr != nil {
-		return nil, fmt.Errorf("footer fetch failed: %v", footerErr)
+		return nil, fmt.Errorf(
+			"failed to load footer: %w",
+			footerErr,
+		)
+	}
+
+	if len(data.Page.TilesComponent) > 0 {
+
+		content, err := s.tilesService.ReplaceTiles(
+			data.Page.Body.Content,
+			data.Page.TilesComponent,
+		)
+
+		if err != nil {
+			return nil, fmt.Errorf(
+				"failed to process property tiles: %w",
+				err,
+			)
+		}
+
+		data.Page.Body.Content = content
 	}
 
 	return &data, nil

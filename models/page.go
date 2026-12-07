@@ -1,8 +1,9 @@
 package models
 
 type Page struct {
-	Head PageHead `json:"head"`
-	Body PageBody `json:"body"`
+	Head           PageHead         `json:"head"`
+	Body           PageBody         `json:"body"`
+	TilesComponent []TilesComponent `json:"tiles_component"`
 }
 
 type PageHead struct {

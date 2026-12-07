@@ -1,0 +1,60 @@
+package models
+
+type PropertyResponse struct {
+	Result PropertyResult `json:"Result"`
+}
+
+type PropertyResult struct {
+	Items    []PropertyItem    `json:"Items"`
+	Sections []PropertySection `json:"Sections"`
+}
+
+type PropertySection struct {
+	Items []PropertyItem `json:"Items"`
+}
+
+type PropertyItem struct {
+	ID        string          `json:"ID"`
+	Feed      int             `json:"Feed"`
+	Published bool            `json:"Published"`
+	GeoInfo   PropertyGeoInfo `json:"GeoInfo"`
+	Property  PropertyDetails `json:"Property"`
+}
+
+type PropertyGeoInfo struct {
+	Display string `json:"Display"`
+}
+
+type PropertyDetails struct {
+	PropertyName   string         `json:"PropertyName"`
+	PropertyType   string         `json:"PropertyType"`
+	FeatureImage   string         `json:"FeatureImage"`
+	Price          float64        `json:"Price"`
+	ReviewScore    float64        `json:"ReviewScore"`
+	StarRating     float64        `json:"StarRating"`
+	TopAmenities   []string       `json:"TopAmenities"`
+	Counts         PropertyCounts `json:"Counts"`
+	EcoFriendly    bool           `json:"EcoFriendly"`
+	IsActivityType bool           `json:"IsActivityType"`
+}
+
+type PropertyCounts struct {
+	Reviews int `json:"Reviews"`
+}
+
+// PropertyCard contains data required by the HTML template.
+type PropertyCard struct {
+	ID          string
+	Name        string
+	Type        string
+	ImageURL    string
+	Price       string
+	Rating      string
+	StarRating  int
+	ReviewCount int
+	Amenities   []string
+	Location    string
+	EcoFriendly bool
+	Provider    string
+	ButtonText  string
+}

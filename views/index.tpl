@@ -2,8 +2,34 @@
 <html lang="{{.Header.Language}}">
 <head>
     <meta charset="UTF-8">
+
+      <title>Punta mita</title>
+      <style>
+            html.page-loading body {
+                  visibility: hidden;
+            }
+      </style>
+
+      <script>
+            document.documentElement.classList.add("page-loading");
+
+            document.addEventListener("DOMContentLoaded", function () {
+                  requestAnimationFrame(function () {
+                        document.documentElement.classList.remove("page-loading");
+                  });
+            });
+
+            // Fallback to prevent a permanently blank page.
+            setTimeout(function () {
+                  document.documentElement.classList.remove("page-loading");
+            }, 3000);
+      </script>
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
+
+      <link rel="preconnect" href="https://cdn.123presto.com">
+      <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
     <title>{{if .Page.Head.Title}}{{.Page.Head.Title}}{{else}}{{.Header.SiteName}}{{end}}</title>
 
@@ -11,9 +37,7 @@
     <link rel="canonical" href="{{.Page.Head.CanonicalURL}}">
     {{end}}
 
-    {{if .Header.Favicon}}
-    <link rel="icon" href="{{.Header.Favicon}}">
-    {{end}}
+    <link rel="icon" type="image/x-icon" href="/static/img/favicon.ico">
 
     {{if .Page.Head.MetaInfo.MetaDescription}}
     <meta name="description"
@@ -70,12 +94,14 @@
     {{str2html .Footer.Footer}}
 
     {{if .Header.JSFile}}
-    <script src="{{.Header.JSFile}}"></script>
+    <script defer src="{{.Header.JSFile}}"></script>
     {{end}}
 
     {{if .Page.Head.JSFile}}
-    <script src="{{.Page.Head.JSFile}}"></script>
+    <script defer src="{{.Page.Head.JSFile}}"></script>
     {{end}}
 
+      <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+      <script defer src="/static/js/smooth-scroll.js"></script>
 </body>
 </html>

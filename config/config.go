@@ -8,29 +8,36 @@ import (
 )
 
 type Config struct {
-	BaseURL string
+	BaseURL          string
+	TravelAPIBaseURL string
+	TravelAPIOrigin  string
+	ImageBaseURL     string
 }
 
 func Load() (*Config, error) {
-	baseURL, err := beego.AppConfig.String("base_url")
+	baseURL, err := requiredString("base_url")
 	if err != nil {
 		return nil, err
 	}
 
-	originURL, err := beego.AppConfig.String("origin_url")
+	originURL, err := requiredString("origin_url")
 	if err != nil {
 		return nil, err
 	}
 
-	baseURL = strings.TrimSpace(baseURL)
-	originURL = strings.TrimSpace(originURL)
-
-	if baseURL == "" {
-		return nil, fmt.Errorf("base_url is missing in app.conf")
+	travelAPIBaseURL, err := requiredString("travel_api_base_url")
+	if err != nil {
+		return nil, err
 	}
 
-	if originURL == "" {
-		return nil, fmt.Errorf("origin_url is missing in app.conf")
+	travelAPIOrigin, err := requiredString("travel_api_origin")
+	if err != nil {
+		return nil, err
+	}
+
+	imageBaseURL, err := requiredString("image_base_url")
+	if err != nil {
+		return nil, err
 	}
 
 	siteName, _, found := strings.Cut(originURL, ".")
@@ -40,6 +47,26 @@ func Load() (*Config, error) {
 	}
 
 	return &Config{
-		BaseURL: strings.TrimRight(baseURL, "/") + "/" + siteName + "/",
+		BaseURL: strings.TrimRight(baseURL, "/") +
+			"/" + siteName + "/",
+
+		TravelAPIBaseURL: strings.TrimRight(travelAPIBaseURL, "/"),
+		TravelAPIOrigin:  travelAPIOrigin,
+		ImageBaseURL:     strings.TrimRight(imageBaseURL, "/"),
 	}, nil
+}
+
+func requiredString(key string) (string, error) {
+	value, err := beego.AppConfig.String(key)
+	if err != nil {
+		return "", err
+	}
+
+	value = strings.TrimSpace(value)
+
+	if value == "" {
+		return "", fmt.Errorf("%s is missing in app.conf", key)
+	}
+
+	return value, nil
 }

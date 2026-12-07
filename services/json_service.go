@@ -30,8 +30,18 @@ func NewJSONService(
 	}
 }
 
-func (s *JSONService) Fetch(url string, target any) error {
-	data, err := s.getData(url)
+func (s *JSONService) Fetch(
+	url string,
+	target any,
+	origin ...string,
+) error {
+	requestOrigin := ""
+
+	if len(origin) > 0 {
+		requestOrigin = origin[0]
+	}
+
+	data, err := s.getData(url, requestOrigin)
 	if err != nil {
 		return err
 	}
@@ -39,17 +49,39 @@ func (s *JSONService) Fetch(url string, target any) error {
 	return json.Unmarshal(data, target)
 }
 
-func (s *JSONService) getData(url string) ([]byte, error) {
-	if data, found := s.cache.Get(url); found {
+func (s *JSONService) getData(
+	url string,
+	origin string,
+) ([]byte, error) {
+
+	cacheKey := url
+
+	if origin != "" {
+		cacheKey = origin + "|" + url
+	}
+
+	if data, found := s.cache.Get(cacheKey); found {
 		return data, nil
 	}
 
-	result, err, _ := s.group.Do(url, func() (any, error) {
-		if data, found := s.cache.Get(url); found {
+	result, err, _ := s.group.Do(cacheKey, func() (any, error) {
+
+		if data, found := s.cache.Get(cacheKey); found {
 			return data, nil
 		}
 
-		resp, err := s.client.Get(url)
+		req, err := http.NewRequest(http.MethodGet, url, nil)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Accept", "application/json")
+
+		if origin != "" {
+			req.Header.Set("Origin", origin)
+		}
+
+		resp, err := s.client.Do(req)
 		if err != nil {
 			return nil, err
 		}
@@ -62,7 +94,7 @@ func (s *JSONService) getData(url string) ([]byte, error) {
 
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf(
-				"unexpected CDN status: %d",
+				"unexpected response status: %d",
 				resp.StatusCode,
 			)
 		}
@@ -78,7 +110,7 @@ func (s *JSONService) getData(url string) ([]byte, error) {
 			return nil, fmt.Errorf("invalid JSON response")
 		}
 
-		s.cache.Set(url, data)
+		s.cache.Set(cacheKey, data)
 
 		return data, nil
 	})
