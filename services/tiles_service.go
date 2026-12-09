@@ -192,3 +192,31 @@ func (s *TilesService) ReplaceTiles(
 
 	return document.Find("body").Html()
 }
+
+// RenderHome executes the prepared page directly, without DOM parsing.
+func (s *TilesService) RenderHome(content string, components []models.TilesComponent) (string, error) {
+	sections := s.LoadSections(components)
+	return renderPreparedHome(content, sections)
+}
+
+func renderPreparedHome(content string, sections []models.TilesSection) (string, error) {
+	data := struct {
+		Sections map[string]models.TilesSection
+	}{Sections: make(map[string]models.TilesSection, len(sections))}
+	for _, section := range sections {
+		data.Sections[section.BlockID] = section
+	}
+	// A fresh template set avoids mutating shared templates during concurrent requests.
+	tmpl, err := template.New("home").ParseFiles("views/components/property-card.tpl", "views/components/property-tiles.tpl")
+	if err != nil {
+		return "", err
+	}
+	if _, err = tmpl.Parse(content); err != nil {
+		return "", err
+	}
+	var buffer bytes.Buffer
+	if err = tmpl.ExecuteTemplate(&buffer, "home", data); err != nil {
+		return "", err
+	}
+	return buffer.String(), nil
+}

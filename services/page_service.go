@@ -1,8 +1,11 @@
 package services
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"strings"
 	"sync"
 
 	"sparrow-rental-site/models"
@@ -55,6 +58,8 @@ func (s *PageService) Load(requestPath string) (*PageData, error) {
 		return nil, err
 	}
 
+	isHome := strings.Trim(requestPath, "/") == "home" || strings.Trim(requestPath, "/") == ""
+
 	var data PageData
 
 	var pageErr, headerErr, footerErr error
@@ -66,6 +71,15 @@ func (s *PageService) Load(requestPath string) (*PageData, error) {
 	go func() {
 		defer wg.Done()
 
+		if isHome {
+			raw, err := os.ReadFile("data/home.json")
+			if err != nil {
+				pageErr = fmt.Errorf("load prepared home: %w", err)
+				return
+			}
+			pageErr = json.Unmarshal(raw, &data.Page)
+			return
+		}
 		pageErr = s.jsonService.Fetch(
 			pageURL,
 			&data.Page,
@@ -112,10 +126,13 @@ func (s *PageService) Load(requestPath string) (*PageData, error) {
 
 	if len(data.Page.TilesComponent) > 0 {
 
-		content, err := s.tilesService.ReplaceTiles(
-			data.Page.Body.Content,
-			data.Page.TilesComponent,
-		)
+		var content string
+		var err error
+		if isHome {
+			content, err = s.tilesService.RenderHome(data.Page.Body.Content, data.Page.TilesComponent)
+		} else {
+			content, err = s.tilesService.ReplaceTiles(data.Page.Body.Content, data.Page.TilesComponent)
+		}
 
 		if err != nil {
 			return nil, fmt.Errorf(
