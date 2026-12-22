@@ -2,6 +2,7 @@ package models
 
 type TilesComponent struct {
 	Keyword            string `json:"keyword"`
+	LocationSlug       string `json:"location_slug"`
 	TilesPerPage       int    `json:"tiles_per_page"`
 	TotalTiles         int    `json:"total_tiles"`
 	TilesBlockID       string `json:"tiles_block_id"`

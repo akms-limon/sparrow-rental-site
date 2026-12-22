@@ -40,20 +40,11 @@ func BuildPropertyCards(
 	return cards
 }
 
+// Temporary image used for all property cards until the image service is fixed.
+const temporaryPropertyImageURL = "https://cf.bstatic.com/xdata/images/xphoto/max1200/369712006.jpg?k=8706c693988eee15b0e64d6c4b4036264bd0a5332ceae797f860278d6336fdba&o="
+
 func PropertyImageURL(baseURL, image string) string {
-	image = strings.TrimSpace(image)
-
-	if image == "" {
-		return ""
-	}
-
-	baseURL = strings.TrimRight(baseURL, "/")
-
-	if strings.HasSuffix(strings.ToLower(image), ".jpg") {
-		return baseURL + "/640x417/" + image
-	}
-
-	return baseURL + "/jpg/" + image
+	return temporaryPropertyImageURL
 }
 
 func FormatPropertyPrice(price float64) string {

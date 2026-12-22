@@ -61,6 +61,7 @@ func Run() {
 		cfg.BaseURL,
 		jsonService,
 		tilesService,
+		cfg.OfflineMode,
 	)
 
 	routers.Register(pageService)

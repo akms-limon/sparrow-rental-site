@@ -99,12 +99,12 @@ func (s *TilesService) loadSection(
 	}
 
 	properties, err := s.propertyService.LoadProperties(
-		component.Keyword,
+		component.LocationSlug,
 	)
 	if err != nil {
 		log.Printf(
 			"Failed to load properties for %q (block: %s): %v",
-			component.Keyword,
+			component.LocationSlug,
 			component.TilesBlockID,
 			err,
 		)
@@ -119,7 +119,7 @@ func (s *TilesService) loadSection(
 
 	log.Printf(
 		"[PROPERTY SECTION] %s | Valid properties: %d",
-		component.Keyword,
+		component.LocationSlug,
 		len(section.Properties),
 	)
 

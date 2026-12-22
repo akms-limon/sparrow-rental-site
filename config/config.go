@@ -12,6 +12,7 @@ type Config struct {
 	TravelAPIBaseURL string
 	TravelAPIOrigin  string
 	ImageBaseURL     string
+	OfflineMode      bool
 }
 
 func Load() (*Config, error) {
@@ -25,20 +26,10 @@ func Load() (*Config, error) {
 		return nil, err
 	}
 
-	travelAPIBaseURL, err := requiredString("travel_api_base_url")
-	if err != nil {
-		return nil, err
-	}
-
-	travelAPIOrigin, err := requiredString("travel_api_origin")
-	if err != nil {
-		return nil, err
-	}
-
-	imageBaseURL, err := requiredString("image_base_url")
-	if err != nil {
-		return nil, err
-	}
+	travelAPIBaseURL := optionalString("property_api_base_url")
+	travelAPIOrigin := optionalString("travel_api_origin")
+	imageBaseURL := optionalString("image_base_url")
+	offlineMode, _ := beego.AppConfig.Bool("offline_mode")
 
 	siteName, _, found := strings.Cut(originURL, ".")
 
@@ -53,6 +44,7 @@ func Load() (*Config, error) {
 		TravelAPIBaseURL: strings.TrimRight(travelAPIBaseURL, "/"),
 		TravelAPIOrigin:  travelAPIOrigin,
 		ImageBaseURL:     strings.TrimRight(imageBaseURL, "/"),
+		OfflineMode:      offlineMode,
 	}, nil
 }
 
@@ -69,4 +61,12 @@ func requiredString(key string) (string, error) {
 	}
 
 	return value, nil
+}
+
+func optionalString(key string) string {
+	value, err := beego.AppConfig.String(key)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(value)
 }
