@@ -83,13 +83,35 @@
     <!-- Local property tiles stylesheet -->
     <link rel="stylesheet" href="/static/css/property-tiles.css">
 <link rel="stylesheet" href="/static/css/browse.css">
+<link rel="stylesheet" href="/static/css/property-details.css">
 </head>
 
 <body>
 
     {{str2html .Header.Header}}
 
-    <main class="sp-browse sp-detail"><div class="sp-detail-main"><div class="sp-gallery">{{range .Images}}<a href="{{.}}" target="_blank" rel="noopener"><img src="{{.}}" alt="Demo property photo"></a>{{end}}</div><p class="sp-muted">Illustrative property images</p><h1>{{.Card.Name}}</h1><p>{{.Card.Location}} · {{.Card.Type}} {{if .Card.Rating}}· {{.Card.Rating}}{{end}}</p><section><h2>About this property</h2>{{if .Item.Property.Description}}<p>{{.Item.Property.Description}}</p>{{else}}<p>Detailed description is not available.</p>{{end}}<p>{{if .Item.Property.Counts.Bedrooms}}{{.Item.Property.Counts.Bedrooms}} bedrooms {{end}}{{if .Item.Property.Counts.Bathrooms}} · {{.Item.Property.Counts.Bathrooms}} bathrooms{{end}}</p></section><section><h2>Amenities</h2><ul class="sp-amenities">{{range .Item.Property.TopAmenities}}<li>{{.}}</li>{{else}}<li>Amenities not provided.</li>{{end}}</ul></section><section><h2>Facility overview</h2><p>Additional facility details are not provided by the listing API.</p></section><section><h2>Policies</h2><p>Confirm property policies with the booking partner.</p></section></div><aside class="sp-booking"><h2>Check Availability</h2><p>Nightly rates</p><strong>{{.Card.Price}}</strong>{{if .PartnerURL}}<a class="sp-action" href="{{.PartnerURL}}" rel="noopener noreferrer">Check Availability</a>{{else}}<p>Booking link unavailable.</p>{{end}}<p>{{.Card.Provider}}</p></aside></main>
+    <main class="pd-layout">
+      <div class="pd-content">
+        <div class="pd-gallery">
+          {{range $i, $image := .Gallery}}<button type="button" class="pd-photo" data-photo="{{$image}}"><img src="{{$image}}" alt="Illustrative property photo"></button>{{end}}
+          <button type="button" class="pd-more-photos">View More Photos</button>
+        </div>
+        <small class="pd-demo">Illustrative property images</small>
+        <h1>{{if .Item.Property.Counts.Bedrooms}}{{.Item.Property.Counts.Bedrooms}} Bedroom {{end}}{{.Card.Type}}{{if .Card.Location}} in {{.Card.Location}}{{end}}</h1>
+        <h2 class="pd-name">{{.Card.Name}}</h2>
+        <div class="pd-description" id="pd-description">{{if .Item.Property.Description}}<p>{{.Item.Property.Description}}</p>{{else}}<p>Detailed description is not available.</p>{{end}}<p>{{if .Item.Property.Counts.Bedrooms}}{{.Item.Property.Counts.Bedrooms}} bedrooms · {{end}}{{if .Item.Property.Counts.Bathrooms}}{{.Item.Property.Counts.Bathrooms}} bathrooms · {{end}}{{if .Item.Property.Counts.Guests}}{{.Item.Property.Counts.Guests}} guests{{end}}</p></div>
+        <button class="pd-show" type="button" aria-expanded="false" aria-controls="pd-description" hidden>Show more ⌄</button>
+        <section class="pd-amenity-section"><h2>Amenities</h2><ul class="pd-amenities">{{range .Item.Property.TopAmenities}}<li>✓ {{.}}</li>{{else}}<li>Amenities not provided.</li>{{end}}</ul></section>
+        <section class="pd-panel"><h2>Facility Overview</h2><div class="pd-facilities"><div><h3>General</h3><ul>{{if .Item.Property.Counts.Bedrooms}}<li>{{.Item.Property.Counts.Bedrooms}} bedrooms</li>{{end}}{{if .Item.Property.Counts.Bathrooms}}<li>{{.Item.Property.Counts.Bathrooms}} bathrooms</li>{{end}}{{if .Item.Property.Counts.Guests}}<li>Up to {{.Item.Property.Counts.Guests}} guests</li>{{end}}</ul></div><div><h3>Amenities</h3><ul>{{range .Item.Property.TopAmenities}}<li>{{.}}</li>{{else}}<li>Not provided</li>{{end}}</ul></div></div></section>
+        <section class="pd-panel"><h2>Policies</h2><h3>Pet Policy</h3><p>Confirm pet and other property policies with the booking partner.</p></section>
+      </div>
+      <aside class="pd-sidebar">
+        <section class="pd-side-card pd-trip"><h2 id="pd-trip-title">Your trip</h2><div class="pd-trip-body"><p>Save this stay to your trip on this device.</p><div class="pd-trip-grid"><div><img src="{{.Card.ImageURL}}" alt="Illustrative property photo"><strong>{{.Card.Name}}</strong><small>{{.Card.Location}}</small></div><div class="pd-empty">＋<br>Another stay</div><div class="pd-empty">＋<br>Another stay</div></div><button type="button" id="pd-save" data-id="{{.Card.ID}}" class="pd-button">Save stay</button></div></section>
+        <section class="pd-side-card pd-booking"><h2>Check {{.Card.Type}} Availability</h2><p>Nightly rates from:</p><strong>{{if .Card.Price}}{{.Card.Price}}{{else}}Contact partner{{end}}</strong>{{if .PartnerURL}}<a class="pd-button" href="{{.PartnerURL}}" rel="noopener noreferrer">Check Availability</a>{{else}}<p>Booking link unavailable.</p>{{end}}<small>You will be redirected to {{.Card.Provider}}</small></section>
+      </aside>
+    </main>
+    <dialog class="pd-dialog"><button type="button" class="pd-close" aria-label="Close photos">×</button><button type="button" class="pd-prev" aria-label="Previous photo">‹</button><img alt="Illustrative property photo"><button type="button" class="pd-next" aria-label="Next photo">›</button></dialog>
+    <script defer src="/static/js/property-details.js"></script>
 
     {{str2html .Footer.Footer}}
 

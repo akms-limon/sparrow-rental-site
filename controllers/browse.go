@@ -82,6 +82,13 @@ func (c *BrowseController) Details() {
 	c.TplName = "property-details.tpl"
 	c.Data["Item"] = p
 	c.Data["Card"] = utils.BuildPropertyCards([]models.PropertyItem{p}, c.Images)[0]
-	c.Data["Images"] = c.Images
+	gallery := append([]string(nil), c.Images...)
+	if len(gallery) > 0 {
+		for len(gallery) < 5 {
+			gallery = append(gallery, c.Images[len(gallery)%len(c.Images)])
+		}
+		gallery = gallery[:5]
+	}
+	c.Data["Gallery"] = gallery
 	c.Data["PartnerURL"] = utils.PropertyURL(p.Partner)
 }
