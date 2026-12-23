@@ -28,3 +28,6 @@ Property requests use a separate in-memory JSON cache with a fixed 30-minute TTL
 
 ### Home content preservation
 Startup preprocessing replaces only property block inner HTML using tokenizer byte offsets. Other decoded HTML and JSON values are preserved; JSON formatting may differ. Runtime renders only property templates. The page title uses CDN page metadata with the header site name as fallback.
+
+### Browse and property details
+`/refine?search=San+Francisco` uses the supported local slug pool and existing cached listing API. Filters use existing API parameters; pagination uses NextCursor. `/property/:name/:id` resolves an item through paginated USA listings until a dedicated detail endpoint is available. Only fields present in the listing response are displayed; local gallery images are illustrative. Date availability and server-side sorting are not implemented. Home search buttons and Enter navigate to refine. Existing CDN header/footer and theme CSS are reused.

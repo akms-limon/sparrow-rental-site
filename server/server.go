@@ -61,7 +61,7 @@ func Run() {
 		tilesService,
 	)
 
-	routers.Register(pageService)
+	routers.Register(pageService, propertyService, images)
 
 	beego.SetStaticPath("/static", "static")
 

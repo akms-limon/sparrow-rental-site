@@ -23,7 +23,7 @@ func BuildPropertyCards(
 
 		card := models.PropertyCard{
 			ID:          item.ID,
-			URL:         PropertyURL(item.Partner),
+			URL:         "/property/" + url.PathEscape(strings.NewReplacer(" ", "-", "/", "-", "?", "-", "#", "-").Replace(strings.ToLower(strings.TrimSpace(property.PropertyName)))) + "/" + url.PathEscape(item.ID),
 			Name:        property.PropertyName,
 			Type:        property.PropertyType,
 			ImageURL:    RandomPropertyImage(images),

@@ -5,8 +5,10 @@ type PropertyResponse struct {
 }
 
 type PropertyResult struct {
-	Items    []PropertyItem    `json:"Items"`
-	Sections []PropertySection `json:"Sections"`
+	NextCursor string            `json:"NextCursor"`
+	Count      int               `json:"Count"`
+	Items      []PropertyItem    `json:"Items"`
+	Sections   []PropertySection `json:"Sections"`
 }
 
 type PropertySection struct {
@@ -32,6 +34,7 @@ type PropertyGeoInfo struct {
 }
 
 type PropertyDetails struct {
+	Description    string         `json:"Description"`
 	PropertyName   string         `json:"PropertyName"`
 	PropertyType   string         `json:"PropertyType"`
 	FeatureImage   string         `json:"FeatureImage"`
@@ -45,7 +48,10 @@ type PropertyDetails struct {
 }
 
 type PropertyCounts struct {
-	Reviews int `json:"Reviews"`
+	Bedrooms  int `json:"Bedrooms"`
+	Bathrooms int `json:"Bathrooms"`
+	Guests    int `json:"Guests"`
+	Reviews   int `json:"Reviews"`
 }
 
 // PropertyCard contains data required by the HTML template.

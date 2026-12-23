@@ -137,3 +137,30 @@ func (s *PageService) Load(requestPath string) (*PageData, error) {
 
 	return &data, nil
 }
+
+// LoadShell shares CDN chrome and home theme without fetching home property sections.
+func (s *PageService) LoadShell() (*PageData, error) {
+	var d PageData
+	raw, e := os.ReadFile("data/home.json")
+	if e != nil {
+		return nil, e
+	}
+	if e = json.Unmarshal(raw, &d.Page); e != nil {
+		return nil, e
+	}
+	h, e := utils.BuildJSONURL(s.baseURL, "header")
+	if e != nil {
+		return nil, e
+	}
+	f, e := utils.BuildJSONURL(s.baseURL, "footer")
+	if e != nil {
+		return nil, e
+	}
+	if e = s.jsonService.Fetch(h, &d.Header); e != nil {
+		return nil, e
+	}
+	if e = s.jsonService.Fetch(f, &d.Footer); e != nil {
+		return nil, e
+	}
+	return &d, nil
+}
