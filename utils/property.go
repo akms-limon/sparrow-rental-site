@@ -2,7 +2,10 @@ package utils
 
 import (
 	"fmt"
+	"math/rand"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"sparrow-rental-site/models"
@@ -10,7 +13,7 @@ import (
 
 func BuildPropertyCards(
 	items []models.PropertyItem,
-	imageBaseURL string,
+	images []string,
 ) []models.PropertyCard {
 
 	cards := make([]models.PropertyCard, 0, len(items))
@@ -23,7 +26,7 @@ func BuildPropertyCards(
 			URL:         PropertyURL(item.Partner),
 			Name:        property.PropertyName,
 			Type:        property.PropertyType,
-			ImageURL:    PropertyImageURL(imageBaseURL, property.FeatureImage),
+			ImageURL:    RandomPropertyImage(images),
 			Price:       FormatPropertyPrice(property.Price),
 			Rating:      FormatPropertyRating(property.ReviewScore),
 			StarRating:  int(property.StarRating),
@@ -40,11 +43,34 @@ func BuildPropertyCards(
 	return cards
 }
 
-// Temporary image used for all property cards until the image service is fixed.
-const temporaryPropertyImageURL = "https://cf.bstatic.com/xdata/images/xphoto/max1200/369712006.jpg?k=8706c693988eee15b0e64d6c4b4036264bd0a5332ceae797f860278d6336fdba&o="
+// DiscoverPropertyImages reads the dedicated local property image directory.
+func DiscoverPropertyImages() ([]string, error) {
+	const dir = "static/img/property-slider"
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	var images []string
+	for _, entry := range entries {
+		if !entry.Type().IsRegular() {
+			continue
+		}
+		switch strings.ToLower(filepath.Ext(entry.Name())) {
+		case ".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif":
+			images = append(images, "/"+dir+"/"+url.PathEscape(entry.Name()))
+		}
+	}
+	if len(images) == 0 {
+		return nil, fmt.Errorf("no property images in %s", dir)
+	}
+	return images, nil
+}
 
-func PropertyImageURL(baseURL, image string) string {
-	return temporaryPropertyImageURL
+func RandomPropertyImage(images []string) string {
+	if len(images) == 0 {
+		return ""
+	}
+	return images[rand.Intn(len(images))]
 }
 
 func FormatPropertyPrice(price float64) string {

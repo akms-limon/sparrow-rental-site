@@ -12,38 +12,21 @@ import (
 const propertyLimit = 12
 
 type PropertyService struct {
-	baseURL         string
-	origin          string
-	imageBaseURL    string
-	jsonService     *JSONService
-	locationService *LocationService
-	imageService    *PropertyImageService
+	baseURL     string
+	origin      string
+	jsonService *JSONService
 }
 
-func NewPropertyService(
-	baseURL string,
-	origin string,
-	imageBaseURL string,
-	jsonService *JSONService,
-	locationService *LocationService,
-	imageService *PropertyImageService,
-) *PropertyService {
-	return &PropertyService{
-		baseURL:         baseURL,
-		origin:          origin,
-		imageBaseURL:    imageBaseURL,
-		jsonService:     jsonService,
-		locationService: locationService,
-		imageService:    imageService,
-	}
+func NewPropertyService(baseURL, origin string, jsonService *JSONService) *PropertyService {
+	return &PropertyService{baseURL: baseURL, origin: origin, jsonService: jsonService}
 }
 
 func (s *PropertyService) LoadProperties(
-	keyword string,
+	locationSlug string,
 ) ([]models.PropertyItem, error) {
-	slug := strings.Trim(strings.TrimSpace(keyword), "/")
+	slug := strings.Trim(strings.TrimSpace(locationSlug), "/")
 	if slug == "" || strings.Contains(slug, "?") || strings.Contains(slug, "#") {
-		return nil, fmt.Errorf("invalid location slug %q", keyword)
+		return nil, fmt.Errorf("invalid location slug %q", locationSlug)
 	}
 
 	location := strings.ReplaceAll(slug, "/", ":")
@@ -113,8 +96,7 @@ func collectProperties(
 	return properties
 }
 
-// Temporary mode: show API properties without checking the original image host.
-// Every card uses the same fixed test image from utils.PropertyImageURL.
+// Limit cards per section; images are selected locally during card construction.
 func (s *PropertyService) filterValidProperties(candidates []models.PropertyItem) []models.PropertyItem {
 	if len(candidates) > propertyLimit {
 		return candidates[:propertyLimit]

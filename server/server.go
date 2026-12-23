@@ -42,29 +42,13 @@ func Run() {
 		jsonCache,
 	)
 
-	locationService := services.NewLocationService(
-		cfg.TravelAPIBaseURL,
-		cfg.TravelAPIOrigin,
-		jsonService,
-	)
-
-	imageService := services.NewPropertyImageService(
-		client,
-	)
-
-	propertyService := services.NewPropertyService(
-		cfg.TravelAPIBaseURL,
-		cfg.TravelAPIOrigin,
-		cfg.ImageBaseURL,
-		jsonService,
-		locationService,
-		imageService,
-	)
-
-	tilesService, err := services.NewTilesService(
-		propertyService,
-		cfg.ImageBaseURL,
-	)
+	propertyService := services.NewPropertyService(cfg.TravelAPIBaseURL, cfg.TravelAPIOrigin, jsonService)
+	images, err := utils.DiscoverPropertyImages()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Loaded %d local property images", len(images))
+	tilesService, err := services.NewTilesService(propertyService, images)
 	if err != nil {
 		log.Fatal(err)
 	}

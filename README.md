@@ -18,3 +18,6 @@ The included prepared file was derived from the supplied original home JSON. Res
 ```sh
 go test ./...
 ```
+
+### Dynamic property sections
+Every valid property block receives a slug from the 12-entry pool in `services/location_pool.go`, in component order. The pool wraps for additional blocks. No keyword lookup or CDN location slug is required. Property requests share the existing JSON cache and are limited to four concurrent section loads across requests. At startup, local property images are discovered in `static/img/property-slider`; each rendered card receives a random image from that pool. Restart to discover newly added images. Missing image files cause a startup error. These images are demo placeholders, not verified property photographs.

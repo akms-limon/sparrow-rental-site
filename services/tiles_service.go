@@ -16,13 +16,14 @@ import (
 
 type TilesService struct {
 	propertyService *PropertyService
-	imageBaseURL    string
+	images          []string
+	slots           chan struct{}
 	templates       *template.Template
 }
 
 func NewTilesService(
 	propertyService *PropertyService,
-	imageBaseURL string,
+	images []string,
 ) (*TilesService, error) {
 	templates, err := template.ParseFiles(
 		"views/components/property-card.tpl",
@@ -37,7 +38,8 @@ func NewTilesService(
 
 	return &TilesService{
 		propertyService: propertyService,
-		imageBaseURL:    imageBaseURL,
+		images:          images,
+		slots:           make(chan struct{}, 4),
 		templates:       templates,
 	}, nil
 }
@@ -82,7 +84,9 @@ func (s *TilesService) LoadSections(
 		) {
 			defer wg.Done()
 
-			sections[index] = s.loadSection(component)
+			s.slots <- struct{}{}
+			defer func() { <-s.slots }()
+			sections[index] = s.loadSection(component, slugForIndex(index))
 		}(i, component)
 	}
 
@@ -93,18 +97,19 @@ func (s *TilesService) LoadSections(
 
 func (s *TilesService) loadSection(
 	component models.TilesComponent,
+	slug string,
 ) models.TilesSection {
 	section := models.TilesSection{
 		BlockID: component.TilesBlockID,
 	}
 
 	properties, err := s.propertyService.LoadProperties(
-		component.LocationSlug,
+		slug,
 	)
 	if err != nil {
 		log.Printf(
 			"Failed to load properties for %q (block: %s): %v",
-			component.LocationSlug,
+			slug,
 			component.TilesBlockID,
 			err,
 		)
@@ -114,12 +119,12 @@ func (s *TilesService) loadSection(
 
 	section.Properties = utils.BuildPropertyCards(
 		properties,
-		s.imageBaseURL,
+		s.images,
 	)
 
 	log.Printf(
 		"[PROPERTY SECTION] %s | Valid properties: %d",
-		component.LocationSlug,
+		slug,
 		len(section.Properties),
 	)
 
