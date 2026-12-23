@@ -6,6 +6,3 @@ base_url =
 origin_url =
 
 property_api_base_url =
-
-# Temporary local preview: property API integration will follow.
-offline_mode = true

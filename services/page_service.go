@@ -24,20 +24,17 @@ type PageService struct {
 	baseURL      string
 	jsonService  *JSONService
 	tilesService *TilesService
-	offlineMode  bool
 }
 
 func NewPageService(
 	baseURL string,
 	jsonService *JSONService,
 	tilesService *TilesService,
-	offlineMode bool,
 ) *PageService {
 	return &PageService{
 		baseURL:      baseURL,
 		jsonService:  jsonService,
 		tilesService: tilesService,
-		offlineMode:  offlineMode,
 	}
 }
 
@@ -83,57 +80,18 @@ func (s *PageService) Load(requestPath string) (*PageData, error) {
 			pageErr = json.Unmarshal(raw, &data.Page)
 			return
 		}
-		if s.offlineMode {
-			name := strings.Trim(requestPath, "/")
-			if name == "" {
-				name = "home"
-			}
-			if strings.Contains(name, "/") || strings.Contains(name, "..") {
-				pageErr = ErrInvalidPath
-				return
-			}
-			raw, err := os.ReadFile("data/" + name + ".json")
-			if os.IsNotExist(err) {
-				pageErr = ErrNotFound
-				return
-			}
-			if err != nil {
-				pageErr = err
-				return
-			}
-			pageErr = json.Unmarshal(raw, &data.Page)
-			return
-		}
 		pageErr = s.jsonService.Fetch(pageURL, &data.Page)
 	}()
 
 	go func() {
 		defer wg.Done()
 
-		if s.offlineMode {
-			raw, err := os.ReadFile("data/header.json")
-			if err != nil {
-				headerErr = err
-				return
-			}
-			headerErr = json.Unmarshal(raw, &data.Header)
-			return
-		}
 		headerErr = s.jsonService.Fetch(headerURL, &data.Header)
 	}()
 
 	go func() {
 		defer wg.Done()
 
-		if s.offlineMode {
-			raw, err := os.ReadFile("data/footer.json")
-			if err != nil {
-				footerErr = err
-				return
-			}
-			footerErr = json.Unmarshal(raw, &data.Footer)
-			return
-		}
 		footerErr = s.jsonService.Fetch(footerURL, &data.Footer)
 	}()
 

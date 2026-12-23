@@ -12,7 +12,6 @@ type Config struct {
 	TravelAPIBaseURL string
 	TravelAPIOrigin  string
 	ImageBaseURL     string
-	OfflineMode      bool
 }
 
 func Load() (*Config, error) {
@@ -29,7 +28,6 @@ func Load() (*Config, error) {
 	travelAPIBaseURL := optionalString("property_api_base_url")
 	travelAPIOrigin := optionalString("travel_api_origin")
 	imageBaseURL := optionalString("image_base_url")
-	offlineMode, _ := beego.AppConfig.Bool("offline_mode")
 
 	siteName, _, found := strings.Cut(originURL, ".")
 
@@ -44,7 +42,6 @@ func Load() (*Config, error) {
 		TravelAPIBaseURL: strings.TrimRight(travelAPIBaseURL, "/"),
 		TravelAPIOrigin:  travelAPIOrigin,
 		ImageBaseURL:     strings.TrimRight(imageBaseURL, "/"),
-		OfflineMode:      offlineMode,
 	}, nil
 }
 

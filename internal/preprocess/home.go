@@ -3,15 +3,31 @@ package preprocess
 import (
 	"encoding/json"
 	"fmt"
-	"html/template"
+	"io"
+	"sort"
 	"strconv"
 	"strings"
 
-	"github.com/PuerkitoBio/goquery"
+	"golang.org/x/net/html"
 	"sparrow-rental-site/models"
 )
 
-// Home preserves unknown JSON fields and replaces only property block contents.
+// Placeholder is the exact marker shared by preparation and rendering.
+func Placeholder(id string) string {
+	return `{{template "property-tiles" (index .Sections ` + strconv.Quote(id) + `)}}`
+}
+
+type span struct {
+	start, end int
+	id         string
+}
+type openBlock struct {
+	start, depth int
+	id, tag      string
+}
+
+// Home preserves every JSON value except body.content and edits only the
+// original byte ranges inside explicitly closed property elements.
 func Home(raw []byte) ([]byte, error) {
 	var root map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &root); err != nil {
@@ -25,58 +41,87 @@ func Home(raw []byte) ([]byte, error) {
 	if err := json.Unmarshal(body["content"], &content); err != nil {
 		return nil, err
 	}
-	if strings.Contains(content, "{{") {
-		return nil, fmt.Errorf("source contains template delimiters")
-	}
 	var components []models.TilesComponent
 	if err := json.Unmarshal(root["tiles_component"], &components); err != nil {
 		return nil, err
 	}
-	doc, err := goquery.NewDocumentFromReader(strings.NewReader(content))
-	if err != nil {
-		return nil, err
-	}
-	seen := map[string]bool{}
+	wanted := map[string]bool{}
 	for _, c := range components {
 		if c.TilesComponentType != "property" {
 			continue
 		}
 		id := c.TilesBlockID
-		if strings.TrimSpace(id) == "" || seen[id] {
+		if id == "" || wanted[id] {
 			return nil, fmt.Errorf("empty or duplicate property block ID %q", id)
 		}
-		seen[id] = true
-		block := doc.Find("[id]").FilterFunction(func(_ int, s *goquery.Selection) bool { v, _ := s.Attr("id"); return v == id })
-		if block.Length() != 1 {
-			return nil, fmt.Errorf("expected exactly one block %q", id)
-		}
-		// SetText escapes HTML; restrict IDs so template syntax survives serialization.
 		for _, r := range id {
 			if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_') {
 				return nil, fmt.Errorf("unsupported block ID %q", id)
 			}
 		}
-		block.SetText(`{{template "property-tiles" (index .Sections ` + strconv.Quote(id) + `)}}`)
+		wanted[id] = true
 	}
-	if len(seen) == 0 {
-		return nil, fmt.Errorf("no property blocks found")
+	if len(wanted) == 0 {
+		return raw, nil
 	}
-	content, err = doc.Find("body").Html()
-	if err != nil {
-		return nil, err
-	}
-	// HTML text serialization may escape quotes; restore only our exact actions.
-	for id := range seen {
-		action := `{{template "property-tiles" (index .Sections ` + strconv.Quote(id) + `)}}`
-		content = strings.ReplaceAll(content, strings.ReplaceAll(action, `"`, "&#34;"), action)
-		content = strings.ReplaceAll(content, strings.ReplaceAll(action, `"`, "&quot;"), action)
-		if strings.Count(content, action) != 1 {
-			return nil, fmt.Errorf("missing placeholder %q", id)
+	z := html.NewTokenizer(strings.NewReader(content))
+	seen := map[string]bool{}
+	var active *openBlock
+	var spans []span
+	offset := 0
+	for {
+		typ := z.Next()
+		if typ == html.ErrorToken {
+			if z.Err() != io.EOF {
+				return nil, z.Err()
+			}
+			break
+		}
+		start := offset
+		offset += len(z.Raw())
+		if typ != html.StartTagToken && typ != html.EndTagToken && typ != html.SelfClosingTagToken {
+			continue
+		}
+		token := z.Token()
+		if typ == html.EndTagToken {
+			if active != nil && token.Data == active.tag {
+				active.depth--
+				if active.depth == 0 {
+					spans = append(spans, span{active.start, start, active.id})
+					active = nil
+				}
+			}
+			continue
+		}
+		id := ""
+		for _, a := range token.Attr {
+			if a.Key == "id" && wanted[a.Val] {
+				id = a.Val
+				break
+			}
+		}
+		if id != "" {
+			if seen[id] || active != nil || typ == html.SelfClosingTagToken {
+				return nil, fmt.Errorf("duplicate, nested or self-closing property block %q", id)
+			}
+			seen[id] = true
+			active = &openBlock{offset, 1, id, token.Data}
+		} else if active != nil && typ == html.StartTagToken && token.Data == active.tag {
+			active.depth++
 		}
 	}
-	if _, err := template.New("home").Parse(content); err != nil {
-		return nil, err
+	if active != nil || len(spans) != len(wanted) {
+		return nil, fmt.Errorf("missing or unclosed property block")
 	}
+	sort.Slice(spans, func(i, j int) bool { return spans[i].start > spans[j].start })
+	for _, s := range spans {
+		marker := Placeholder(s.id)
+		if strings.Contains(content, marker) {
+			return nil, fmt.Errorf("existing placeholder %q", s.id)
+		}
+		content = content[:s.start] + marker + content[s.end:]
+	}
+	var err error
 	body["content"], err = json.Marshal(content)
 	if err != nil {
 		return nil, err

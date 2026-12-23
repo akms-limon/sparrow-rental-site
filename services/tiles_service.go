@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 
+	"sparrow-rental-site/internal/preprocess"
 	"sparrow-rental-site/models"
 	"sparrow-rental-site/utils"
 
@@ -205,23 +206,22 @@ func (s *TilesService) RenderHome(content string, components []models.TilesCompo
 }
 
 func renderPreparedHome(content string, sections []models.TilesSection) (string, error) {
-	data := struct {
-		Sections map[string]models.TilesSection
-	}{Sections: make(map[string]models.TilesSection, len(sections))}
-	for _, section := range sections {
-		data.Sections[section.BlockID] = section
-	}
-	// A fresh template set avoids mutating shared templates during concurrent requests.
-	tmpl, err := template.New("home").ParseFiles("views/components/property-card.tpl", "views/components/property-tiles.tpl")
+	// Render only the property templates, never interpret the CDN HTML as a template.
+	tmpl, err := template.ParseFiles("views/components/property-card.tpl", "views/components/property-tiles.tpl")
 	if err != nil {
 		return "", err
 	}
-	if _, err = tmpl.Parse(content); err != nil {
-		return "", err
+	pairs := make([]string, 0, 2*len(sections))
+	for _, section := range sections {
+		marker := preprocess.Placeholder(section.BlockID)
+		if strings.Count(content, marker) != 1 {
+			return "", fmt.Errorf("expected one placeholder for %q", section.BlockID)
+		}
+		var buffer bytes.Buffer
+		if err := tmpl.ExecuteTemplate(&buffer, "property-tiles", section); err != nil {
+			return "", err
+		}
+		pairs = append(pairs, marker, buffer.String())
 	}
-	var buffer bytes.Buffer
-	if err = tmpl.ExecuteTemplate(&buffer, "home", data); err != nil {
-		return "", err
-	}
-	return buffer.String(), nil
+	return strings.NewReplacer(pairs...).Replace(content), nil
 }

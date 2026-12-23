@@ -25,7 +25,7 @@ func Run() {
 		Timeout: 15 * time.Second,
 	}
 
-	// Always refresh home before accepting requests, independently of offline_mode.
+	// Always refresh home before accepting requests.
 	homeURL, err := utils.BuildJSONURL(cfg.BaseURL, "home")
 	if err != nil {
 		log.Fatalf("build home CDN URL: %v", err)
@@ -59,7 +59,6 @@ func Run() {
 		cfg.BaseURL,
 		jsonService,
 		tilesService,
-		cfg.OfflineMode,
 	)
 
 	routers.Register(pageService)

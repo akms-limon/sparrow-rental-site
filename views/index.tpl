@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
 
-      <title>Punta mita</title>
       <style>
             html.page-loading body {
                   visibility: hidden;
