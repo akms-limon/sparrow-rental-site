@@ -42,7 +42,9 @@ func Run() {
 		jsonCache,
 	)
 
-	propertyService := services.NewPropertyService(cfg.TravelAPIBaseURL, cfg.TravelAPIOrigin, jsonService)
+	propertyCache := cache.NewTTL(30*time.Minute, 256, 64*1024*1024)
+	propertyJSONService := services.NewJSONService(client, propertyCache)
+	propertyService := services.NewPropertyService(cfg.TravelAPIBaseURL, cfg.TravelAPIOrigin, propertyJSONService)
 	images, err := utils.DiscoverPropertyImages()
 	if err != nil {
 		log.Fatal(err)

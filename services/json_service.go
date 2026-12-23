@@ -100,10 +100,14 @@ func (s *JSONService) getData(
 		}
 
 		data, err := io.ReadAll(
-			io.LimitReader(resp.Body, 10*1024*1024),
+			io.LimitReader(resp.Body, 10*1024*1024+1),
 		)
 		if err != nil {
 			return nil, err
+		}
+
+		if len(data) > 10*1024*1024 {
+			return nil, fmt.Errorf("JSON response exceeds 10 MiB")
 		}
 
 		if !json.Valid(data) {
