@@ -7,8 +7,10 @@ import (
 
 	"sparrow-rental-site/cache"
 	"sparrow-rental-site/config"
+	"sparrow-rental-site/internal/preprocess"
 	"sparrow-rental-site/routers"
 	"sparrow-rental-site/services"
+	"sparrow-rental-site/utils"
 
 	beego "github.com/beego/beego/v2/server/web"
 )
@@ -22,6 +24,16 @@ func Run() {
 	client := &http.Client{
 		Timeout: 15 * time.Second,
 	}
+
+	// Always refresh home before accepting requests, independently of offline_mode.
+	homeURL, err := utils.BuildJSONURL(cfg.BaseURL, "home")
+	if err != nil {
+		log.Fatalf("build home CDN URL: %v", err)
+	}
+	if err := preprocess.PrepareFile(client, homeURL, "", "data/home.json"); err != nil {
+		log.Fatalf("prepare home at startup: %v", err)
+	}
+	log.Print("Prepared data/home.json from CDN")
 
 	jsonCache := cache.New()
 
